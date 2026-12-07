@@ -1,0 +1,18 @@
+@model IReadOnlyList<AiCircus.Data.Activity>
+@if (Model.Count == 0)
+{
+    <tr><td class="empty" colspan="8">لا يوجد نشاط بعد.</td></tr>
+}
+@foreach (var a in Model)
+{
+    <tr>
+        <td class="num">@Ui.Time(a.Time)</td>
+        <td class="nowrap"><bdi>@a.User</bdi><span class="sub"><bdi>@a.Agent</bdi></span></td>
+        <td><span class="badge tool-@a.Tool"><bdi>@a.Tool</bdi></span></td>
+        <td class="nowrap">@if (a.ItemKey is not null) { <a href="/Items/Details/@a.ItemKey"><bdi>@a.ItemKey</bdi></a> }</td>
+        <td class="wide" dir="auto">@a.Query</td>
+        <td class="num">@a.ResultCount</td>
+        <td class="num"><bdi>@(a.ResponseBytes < 1024 ? $"{a.ResponseBytes} B" : $"{a.ResponseBytes / 1024.0:0.#} KB")</bdi></td>
+        <td><span class="badge @(a.Outcome == "ok" ? "ok" : "bad")"><bdi>@a.Outcome</bdi></span></td>
+    </tr>
+}

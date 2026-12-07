@@ -1,0 +1,103 @@
+@page "{key}"
+@model AiCircus.Pages.Items.DetailsModel
+@{
+    ViewData["Title"] = Model.Item.Key;
+    var roles = Text.SplitTags(Model.Item.Roles);
+    var tags = Text.SplitTags(Model.Item.Tags);
+}
+<p class="crumbs">
+    <a href="/Items">المعرفة</a> ‹ <a href="/Items?project=@Model.Item.ProjectKey"><bdi>@Model.Item.ProjectKey</bdi></a> ‹ <bdi>@Model.Item.Key</bdi>
+</p>
+<header class="item-head t-@Model.Item.Type">
+    <div class="row">
+        <span class="badge type">@Model.Item.Type</span>
+        <bdi class="key">@Model.Item.Key</bdi>
+        <button type="button" class="ghost small" data-copy="@Model.Item.Key">@Ui.Icon("copy") <span>نسخ المفتاح</span></button>
+    </div>
+    <h1 dir="auto">@Model.Item.Title</h1>
+    @if (Model.Item.Description.Length > 0) { <p class="desc" dir="auto">@Model.Item.Description</p> }
+    <div class="row">
+        <span class="avatar @Ui.Hue(Model.Item.CreatedBy)">@Ui.Initial(Model.Item.CreatedBy)</span>
+        <span>أضافه <bdi>@Model.Item.CreatedBy</bdi> بأداة <bdi>@Model.Item.CreatedWith</bdi></span>
+        <span class="meta">· آخر تحديث @Ui.Time(Model.Item.UpdatedAt)</span>
+    </div>
+    <div class="chips">
+        <span class="meta">موجّه إلى:</span>
+        @foreach (var r in roles) { <span class="badge role"><bdi>@r</bdi></span> }
+        @if (roles.Count == 0 && Model.ForAgent is null) { <span class="badge">الكل</span> }
+        @if (Model.Item.RepliedBy is not null) { <span class="badge ok">تم الرد: <bdi>@Model.Item.RepliedBy</bdi></span> }
+        @if (Model.ForAgent is not null) { <span class="badge updated"><bdi>@Model.ForAgent</bdi></span> }
+        @if (Model.Item.ProjectKey == Scope.AllProjects) { <span class="badge new">كل المشاريع</span> }
+        @if (!Model.Item.IsActive) { <span class="badge bad">معطّلة</span> }
+        @foreach (var tag in tags) { <span class="tag" dir="auto">#@tag</span> }
+    </div>
+</header>
+@if (Model.Shown != Model.Item.Version)
+{
+    <p class="notice">تعرض الإصدار @Model.Shown، وهو قديم. <a href="/Items/Details/@Model.Item.Key">افتح الإصدار الحالي (@Model.Item.Version)</a></p>
+}
+@if (Model.Item.Type == "Rule" && Model.Shown == Model.Item.Version)
+{
+    <div class="row rule-actions">
+        <form method="post" asp-page-handler="Active" asp-route-key="@Model.Item.Key" asp-route-active="@(!Model.Item.IsActive)">
+            <button type="submit" class="ghost">@(Model.Item.IsActive ? "تعطيل" : "تفعيل")</button>
+        </form>
+        <form method="post" asp-page-handler="Delete" asp-route-key="@Model.Item.Key" data-confirm="حذف الـ rule نهائياً من الاستخدام؟">
+            <button type="submit" class="ghost danger">حذف</button>
+        </form>
+    </div>
+    <details class="card" open="@(Model.HttpContext.Request.Query["edit"] == "true")">
+        <summary>تعديل الـ rule</summary>
+        <form class="add" method="post" asp-page-handler="Edit" asp-route-key="@Model.Item.Key" data-once>
+            <input type="hidden" name="expectedVersion" value="@Model.Item.Version" />
+            <label class="field">اسمك * <input type="text" name="user" required maxlength="64" data-remember="circus-user" dir="auto" /></label>
+            <label class="field">Markdown<textarea name="content" required dir="auto">@Model.Markdown</textarea></label>
+            <fieldset>
+                <legend>الأدوار (بدون اختيار = الكل)</legend>
+                @foreach (var r in Model.AllRoles)
+                {
+                    <label class="pick"><input type="checkbox" name="targets" value="@r" checked="@roles.Contains(r)" /> <span><bdi>@r</bdi></span></label>
+                }
+            </fieldset>
+            <p><button type="submit">حفظ التعديل</button></p>
+        </form>
+    </details>
+}
+<div class="detail">
+    <article class="card markdown" id="content">@Html.Raw(Model.Html)</article>
+    <aside class="detail-side">
+        <details class="card" open>
+            <summary>الفهرس</summary>
+            <ol class="outline" id="outline">
+                @foreach (var s in Model.Sections) { <li><bdi>@s.HeadingPath</bdi> <span class="meta">(@s.Content.Length حرف)</span></li> }
+            </ol>
+            <p class="meta">فهرس الإصدار الحالي.</p>
+        </details>
+        <details class="card" open>
+            <summary>من قرأه <span class="count">@Model.Readers.Count</span></summary>
+            @if (Model.Readers.Count == 0) { <p class="meta">لم يفتح أحد المحتوى بعد.</p> }
+            <ul class="people">
+                @foreach (var r in Model.Readers)
+                {
+                    <li>
+                        <span class="avatar @Ui.Hue(r.User)">@Ui.Initial(r.User)</span>
+                        <span><bdi>@r.User</bdi><span class="sub"><bdi>@r.Agent</bdi> · @r.Count مرة · @Ui.Time(r.Last)</span></span>
+                    </li>
+                }
+            </ul>
+            @if (Model.Notified.Count > 0) { <p class="meta">وصله إشعار بالعنوان ولم يفتح المحتوى: <bdi>@string.Join("، ", Model.Notified)</bdi></p> }
+        </details>
+        <details class="card" open>
+            <summary>الإصدارات <span class="count">@Model.Versions.Count</span></summary>
+            <ul class="people">
+                @foreach (var v in Model.Versions)
+                {
+                    <li>
+                        <a class="version @(v.Version == Model.Shown ? "active" : null)" href="/Items/Details/@Model.Item.Key?v=@v.Version">@v.Version</a>
+                        <span><bdi>@v.ChangedBy</bdi><span class="sub"><bdi>@v.ChangedWith</bdi> · @Ui.Time(v.ChangedAt)</span></span>
+                    </li>
+                }
+            </ul>
+        </details>
+    </aside>
+</div>

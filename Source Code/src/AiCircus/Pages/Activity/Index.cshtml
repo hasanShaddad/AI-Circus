@@ -1,0 +1,22 @@
+@page
+@model AiCircus.Pages.Activity.IndexModel
+@{ ViewData["Title"] = "النشاط"; }
+<div class="page-head">
+    <div>
+        <h1>النشاط <span class="live" id="live">مباشر</span></h1>
+        <p class="meta">آخر 100 استدعاء MCP. الاسم والأداة وسم للتتبع، وليسا هوية.</p>
+    </div>
+    <div class="row">
+        <input type="search" id="filter" placeholder="فلترة: اسم، أداة، مفتاح…" aria-label="فلترة" dir="auto" />
+        <button type="button" class="ghost" id="pause">إيقاف التحديث</button>
+    </div>
+</div>
+<div class="table-wrap">
+<table>
+    <thead>
+        <tr><th>الوقت</th><th>المستخدم / الأداة</th><th>العملية</th><th>العنصر</th><th>الطلب</th><th>النتائج</th><th>حجم الرد</th><th>الحالة</th></tr>
+    </thead>
+    <tbody id="rows"><partial name="_Rows" model="Model.Rows" /></tbody>
+</table>
+</div>
+@section Scripts { <script src="~/js/activity.js" asp-append-version="true"></script> }

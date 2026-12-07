@@ -1,0 +1,31 @@
+@page "/Roles/{name}"
+@model AiCircus.Pages.Roles.DetailsModel
+@{ ViewData["Title"] = Model.Role.Name; }
+<p class="crumbs"><a href="/Roles">الأدوار</a> ‹ <bdi>@Model.Role.Name</bdi></p>
+<h1><bdi>@Model.Role.Name</bdi></h1>
+@if (Model.Error is not null) { <p class="error" role="alert"><bdi>@Model.Error</bdi></p> }
+<form class="add" method="post" data-once>
+    <section class="card">
+        <label class="field">مسؤوليات الدور<textarea class="short" name="Responsibilities" maxlength="2000" dir="auto">@Model.Role.Responsibilities</textarea></label>
+        <p class="meta">تصل للـ Agent عند تعيينه. المحادثات الجارية لا تتغير.</p>
+        <button type="submit">حفظ المسؤوليات</button>
+    </section>
+</form>
+<section class="card" id="rules">
+    <div class="row">
+        <h2>Rules هذا الدور</h2>
+        <span class="spacer"></span>
+        <a class="button small" href="/Items/Add?type=Rule&project=ALL&target=@Uri.EscapeDataString(Model.Role.Name)">إضافة rule</a>
+    </div>
+    <ul class="people">
+        @foreach (var r in Model.Rules)
+        {
+            <li><a href="/Items/Details/@r.Key"><bdi>@r.Key</bdi></a> <span dir="auto">@r.Title</span>
+                <span class="meta"><bdi>@(r.ProjectKey == Scope.AllProjects ? "كل المشاريع" : r.ProjectKey)</bdi></span>
+                @if (!r.IsActive) { <span class="badge">معطّلة</span> }
+                <span class="spacer"></span><a class="button ghost small" href="/Items/Details/@r.Key?edit=true">تعديل</a></li>
+        }
+    </ul>
+    @if (Model.Rules.Count == 0) { <p class="meta">لا توجد rules موجّهة لهذا الدور.</p> }
+    <p class="meta">الـ rules غير الموجّهة لدور تنطبق عليه أيضاً. <a href="/Items?type=Rule&role=@Uri.EscapeDataString(Model.Role.Name)">عرضها كلها</a></p>
+</section>

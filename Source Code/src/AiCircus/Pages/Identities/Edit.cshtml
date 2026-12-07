@@ -1,0 +1,41 @@
+@page "{id:int?}"
+@model AiCircus.Pages.Identities.EditModel
+@{ ViewData["Title"] = Model.Id is null ? "Agent جديد" : Model.Name; }
+<p class="crumbs"><a href="/Identities">الـ Agents</a> ‹ <bdi>@(Model.Id is null ? "جديد" : Model.Name)</bdi></p>
+@if (Model.Error is not null) { <p class="error" role="alert"><bdi>@Model.Error</bdi></p> }
+<form class="add" method="post" data-once>
+    <section class="card">
+        <h2>الشخصية</h2>
+        <p class="meta">الشخصية تحدد الأسلوب فقط. الدور يُختار في كل محادثة.</p>
+        <label class="field">الاسم * <input type="text" name="Name" value="@Model.Name" required maxlength="40" dir="auto" /></label>
+        <label class="field">تعريف الشخصية<textarea class="short" name="Personality" maxlength="2000" dir="auto">@Model.Personality</textarea></label>
+        <label class="field">أسلوب التواصل<textarea class="short" name="CommunicationStyle" maxlength="1000" dir="auto">@Model.CommunicationStyle</textarea></label>
+        <label class="field">السمات السلوكية<textarea class="short" name="Behavior" maxlength="2000" dir="auto">@Model.Behavior</textarea></label>
+    </section>
+    <div class="actions">
+        <button type="submit">حفظ</button>
+        <a class="button ghost" href="/Identities">رجوع</a>
+    </div>
+</form>
+@if (Model.Id is not null)
+{
+    <section class="card" id="rules">
+        <div class="row">
+            <h2>Rules خاصة بهذا الـ Agent</h2>
+            <span class="spacer"></span>
+            <a class="button ghost small" href="/Items/Add?type=Rule&project=ALL&forAgent=@Uri.EscapeDataString(Model.Name ?? "")">إضافة rule</a>
+        </div>
+        <ul class="people">
+            @foreach (var r in Model.Rules)
+            {
+                <li><a href="/Items/Details/@r.Key"><bdi>@r.Key</bdi></a> <span dir="auto">@r.Title</span>
+                    <span class="meta"><bdi>@r.ProjectKey</bdi></span>@if (!r.IsActive) { <span class="badge">معطّلة</span> }
+                <span class="spacer"></span><a class="button ghost small" href="/Items/Details/@r.Key?edit=true">تعديل</a></li>
+            }
+        </ul>
+        @if (Model.Rules.Count == 0) { <p class="meta">لا توجد.</p> }
+    </section>
+    <form method="post" asp-page-handler="Archive" asp-route-id="@Model.Id" asp-route-archived="@(!Model.IsArchived)">
+        <button type="submit" class="ghost">@(Model.IsArchived ? "استعادة من الأرشيف" : "أرشفة")</button>
+    </form>
+}

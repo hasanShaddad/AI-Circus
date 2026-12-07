@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AiCircus/AiCircus.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AiCircus.Tests/AiCircus.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "AiCircus": {
+      "commandName": "Project",
+      "environmentVariables": { "ASPNETCORE_ENVIRONMENT": "Production" }
+    }
+  }
+}

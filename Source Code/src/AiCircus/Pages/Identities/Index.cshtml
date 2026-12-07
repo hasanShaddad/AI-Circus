@@ -1,0 +1,40 @@
+@page
+@model AiCircus.Pages.Identities.IndexModel
+@{ ViewData["Title"] = "الـ Agents"; }
+<div class="page-head">
+    <div>
+        <h1>الـ Agents</h1>
+        <p class="meta">كل Agent له اسم وشخصية، ويختار دوره ومشروعه في كل محادثة. لا تستخدمه محادثتان في نفس الوقت.</p>
+    </div>
+    <a class="button" href="/Identities/Edit">@Ui.Icon("add") <span>Agent جديد</span></a>
+</div>
+@if (Model.Error is not null) { <p class="error" role="alert"><bdi>@Model.Error</bdi></p> }
+<ul class="cards">
+    @foreach (var a in Model.Agents)
+    {
+        <li class="item-card @(a.Identity.IsArchived ? "off" : null)">
+            <div class="row">
+                <span class="avatar @Ui.Hue(a.Identity.Name)">@Ui.Initial(a.Identity.Name)</span>
+                <h2><a href="/Identities/Edit/@a.Identity.Id"><bdi>@a.Identity.Name</bdi></a></h2>
+                <span class="spacer"></span>
+                @if (a.Identity.IsArchived) { <span class="badge">مؤرشف</span> }
+                else if (a.InUse) { <span class="badge updated">In Use</span> }
+                else { <span class="badge ok">Available</span> }
+                <a class="button ghost small" href="/Identities/Edit/@a.Identity.Id#rules">Rules</a>
+            </div>
+            @if (a.Identity.Personality.Length > 0) { <p class="desc" dir="auto">@a.Identity.Personality</p> }
+            @if (a.InUse)
+            {
+                <p class="meta">
+                    <bdi>@a.Role</bdi> · <bdi>@a.Project</bdi> · <bdi>@a.Tool</bdi><br />
+                    منذ @Ui.Time(a.Since!.Value) · آخر نشاط @Ui.Time(a.LastSeen!.Value)
+                </p>
+                <form method="post" asp-page-handler="Release" asp-route-id="@a.Identity.Id" class="foot row"
+                      data-confirm="فك حجز هذا الـ Agent؟ المحادثة التي تستخدمه تحتاج تسجيلاً جديداً.">
+                    <button type="submit" class="ghost small">فك الحجز</button>
+                </form>
+            }
+        </li>
+    }
+</ul>
+@if (Model.Agents.Count == 0) { <div class="empty-state"><h2>لا يوجد Agents بعد</h2><p class="meta">أضف أول Agent حتى يقدر يسجّل.</p></div> }

@@ -1,0 +1,28 @@
+@page
+@model AiCircus.Pages.Projects.IndexModel
+@{ ViewData["Title"] = "المشاريع"; }
+<div class="page-head">
+    <div>
+        <h1>المشاريع</h1>
+        <p class="meta">المفتاح بحروف إنجليزية وأرقام و "-"، ويبدأ بحرف. يُستخدم في أول مفاتيح العناصر ولا يتغير بعد الإضافة.</p>
+    </div>
+</div>
+@if (Model.Error is not null) { <p class="error" role="alert"><bdi>@Model.Error</bdi></p> }
+<form class="toolbar" method="post" data-once>
+    <input type="text" name="Key" value="@Model.Key" placeholder="المفتاح، مثال TESTME" aria-label="المفتاح" required maxlength="20" dir="auto" />
+    <input type="text" name="Name" class="grow" value="@Model.Name" placeholder="اسم المشروع" aria-label="اسم المشروع" required maxlength="100" dir="auto" />
+    <button type="submit">إضافة مشروع</button>
+</form>
+<ul class="cards">
+    @foreach (var p in Model.Projects)
+    {
+        <li class="item-card">
+            <div class="row">
+                <span class="avatar @Ui.Hue(p.Key)">@Ui.Initial(p.Key)</span>
+                <bdi class="key">@p.Key</bdi>
+            </div>
+            <h2 dir="auto"><a class="stretch" href="/Items?project=@p.Key">@p.Name</a></h2>
+            <p class="meta">@Model.ItemCounts.GetValueOrDefault(p.Key) عنصر</p>
+        </li>
+    }
+</ul>

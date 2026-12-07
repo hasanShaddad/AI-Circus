@@ -1,0 +1,100 @@
+@page
+@model AiCircus.Pages.Items.IndexModel
+@{
+    ViewData["Title"] = "المعرفة";
+    var filtered = !string.IsNullOrWhiteSpace(Model.Q) || !string.IsNullOrWhiteSpace(Model.Project)
+        || !string.IsNullOrWhiteSpace(Model.Type) || !string.IsNullOrWhiteSpace(Model.Role) || !string.IsNullOrWhiteSpace(Model.By)
+        || !string.IsNullOrWhiteSpace(Model.Agent);
+    Dictionary<string, string?> Route(string? type, int? page = null) => new()
+    {
+        ["q"] = Model.Q, ["project"] = Model.Project, ["type"] = type, ["by"] = Model.By, ["role"] = Model.Role, ["agent"] = Model.Agent,
+        ["p"] = page?.ToString()
+    };
+}
+<div class="page-head">
+    <div>
+        <h1>المعرفة المشتركة</h1>
+        <p class="meta">كل ما حفظه الفريق والـ agents: وثائق وقواعد وقرارات وملاحظات ورسائل.</p>
+    </div>
+</div>
+<form class="toolbar" method="get" data-autosubmit>
+    <div class="search-box">
+        @Ui.Icon("search")
+        <input type="search" name="q" value="@Model.Q" placeholder="ابحث في العناوين والمحتوى…  ( / )" dir="auto" aria-label="بحث" />
+    </div>
+    <select name="project" aria-label="المشروع">
+        <option value="">كل المشاريع</option>
+        <option value="ALL" selected="@(Model.Project == "ALL")">rules عامة (ALL)</option>
+        @foreach (var p in Model.Projects) { <option value="@p.Key" selected="@(p.Key == Model.Project)">@p.Key</option> }
+    </select>
+    <select name="role" aria-label="الدور">
+        <option value="">كل الأدوار</option>
+        @foreach (var r in Model.Roles) { <option value="@r" selected="@(r == Model.Role)">@r</option> }
+    </select>
+    <select name="agent" aria-label="الـ Agent">
+        <option value="">كل الـ Agents</option>
+        @foreach (var a in Model.AgentNames.Values.Order()) { <option value="@a" selected="@(a == Model.Agent)">@a</option> }
+    </select>
+    <input type="text" name="by" value="@Model.By" placeholder="صاحب الإضافة" aria-label="صاحب الإضافة" dir="auto" />
+    <input type="hidden" name="type" value="@Model.Type" />
+    <button type="submit">بحث</button>
+    @if (filtered) { <a class="button ghost" href="/Items">مسح</a> }
+</form>
+<nav class="tabs" aria-label="النوع">
+    <a asp-page="./Index" asp-all-route-data="Route(null)" class="@(string.IsNullOrWhiteSpace(Model.Type) ? "active" : null)">الكل <span class="count">@Model.TypeCounts.Values.Sum()</span></a>
+    @foreach (var t in ItemTypes.All)
+    {
+        <a asp-page="./Index" asp-all-route-data="Route(t)" class="t-@t @(t.Equals(Model.Type, StringComparison.OrdinalIgnoreCase) ? "active" : null)">
+            <span class="dot"></span>@Ui.TypeName(t) <span class="count">@Model.TypeCounts.GetValueOrDefault(t)</span>
+        </a>
+    }
+</nav>
+@if (Model.Error is not null) { <p class="error" role="alert"><bdi>@Model.Error</bdi></p> }
+<ul class="cards">
+    @foreach (var item in Model.Items)
+    {
+        var read = Model.ReadBy[item.Key].ToList();
+        var notified = Model.Notified[item.Key].Except(read).ToList();
+        <li class="item-card t-@item.Type @(item.IsActive ? null : "off")">
+            <div class="row">
+                <span class="badge type">@item.Type</span>
+                <bdi class="key">@item.Key</bdi>
+                @if (item.ProjectKey == Scope.AllProjects) { <span class="badge new">كل المشاريع</span> }
+                @if (!item.IsActive) { <span class="badge bad">معطّلة</span> }
+                <span class="spacer"></span>
+                <span class="meta">v@(item.Version)</span>
+            </div>
+            <h2 dir="auto"><a class="stretch" href="/Items/Details/@item.Key">@item.Title</a></h2>
+            @if (item.Description.Length > 0) { <p class="desc" dir="auto">@item.Description</p> }
+            <div class="chips">
+                @foreach (var r in Text.SplitTags(item.Roles)) { <span class="badge role"><bdi>@r</bdi></span> }
+                @if (item.Roles.Length == 0 && item.IdentityId is null) { <span class="badge">الكل</span> }
+                @if (item.RepliedAt is not null) { <span class="badge ok">تم الرد</span> }
+                @if (item.IdentityId is { } aid) { <span class="badge updated"><bdi>@Model.AgentNames.GetValueOrDefault(aid)</bdi></span> }
+                @foreach (var tag in Text.SplitTags(item.Tags)) { <span class="tag" dir="auto">#@tag</span> }
+            </div>
+            <div class="row foot">
+                <span class="avatar @Ui.Hue(item.CreatedBy)">@Ui.Initial(item.CreatedBy)</span>
+                <span><bdi>@item.CreatedBy</bdi> <span class="meta">· <bdi>@item.CreatedWith</bdi></span></span>
+                <span class="spacer"></span>
+                <span class="meta">@Ui.Time(item.UpdatedAt)</span>
+            </div>
+            @if (read.Count > 0) { <p class="readers">@Ui.Icon("eye") قرأ المحتوى: <bdi>@string.Join("، ", read)</bdi></p> }
+            @if (notified.Count > 0) { <p class="readers">@Ui.Icon("bell") وصله إشعار فقط: <bdi>@string.Join("، ", notified)</bdi></p> }
+        </li>
+    }
+</ul>
+@if (Model.Items.Count == 0 && Model.Error is null)
+{
+    <div class="empty-state">
+        <h2>@(filtered ? "لا توجد نتائج" : "لا توجد عناصر بعد")</h2>
+        <p class="meta">@(filtered ? "جرّب كلمات أقل أو امسح الفلاتر." : "أضف أول عنصر، أو اطلب من الـ agent يحفظه.")</p>
+        <a class="button" href="@(filtered ? "/Items" : "/Items/Add")">@(filtered ? "مسح الفلاتر" : "إضافة عنصر")</a>
+    </div>
+}
+<div class="pager">
+    <span class="meta">@Model.Total عنصر</span>
+    <span class="spacer"></span>
+    @if (Model.Page_ > 1) { <a class="button ghost" asp-page="./Index" asp-all-route-data="Route(Model.Type, Model.Page_ - 1)">السابق</a> }
+    @if (Model.Page_ * 50 < Model.Total) { <a class="button ghost" asp-page="./Index" asp-all-route-data="Route(Model.Type, Model.Page_ + 1)">التالي</a> }
+</div>

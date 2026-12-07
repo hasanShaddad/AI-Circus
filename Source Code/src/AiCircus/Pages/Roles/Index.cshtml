@@ -1,0 +1,27 @@
+@page
+@model AiCircus.Pages.Roles.IndexModel
+@{ ViewData["Title"] = "الأدوار"; }
+<div class="page-head">
+    <div>
+        <h1>الأدوار</h1>
+        <p class="meta">الأدوار للتصنيف والفلترة، ولا تمنع الوصول. أي شخص يصل إلى الـ Portal يقدر يضيف دوراً.</p>
+    </div>
+</div>
+@if (Model.Error is not null) { <p class="error" role="alert"><bdi>@Model.Error</bdi></p> }
+<form class="toolbar" method="post" data-once>
+    <input type="text" name="Name" class="grow" placeholder="اسم الدور الجديد" aria-label="اسم الدور الجديد" required maxlength="50" dir="auto" />
+    <button type="submit">إضافة دور</button>
+</form>
+<ul class="cards compact">
+    @foreach (var role in Model.Roles)
+    {
+        <li class="item-card">
+            <div class="row">
+                <span class="avatar @Ui.Hue(role)">@Ui.Initial(role)</span>
+                <h2><a class="stretch" href="/Roles/@Uri.EscapeDataString(role)"><bdi>@role</bdi></a></h2>
+                <span class="spacer"></span>
+                <a class="button ghost small above" href="/Roles/@Uri.EscapeDataString(role)#rules">Rules</a>
+            </div>
+        </li>
+    }
+</ul>

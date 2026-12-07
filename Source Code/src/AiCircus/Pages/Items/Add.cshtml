@@ -1,0 +1,50 @@
+@page
+@model AiCircus.Pages.Items.AddModel
+@{ ViewData["Title"] = "إضافة"; }
+<div class="page-head">
+    <div>
+        <h1>إضافة عنصر</h1>
+        <p class="meta">الحقول المعلّمة بـ * مطلوبة. استخدم العناوين (#) لتقسيم المحتوى إلى أقسام يقرأها الـ agent منفصلة.</p>
+    </div>
+</div>
+@if (Model.Error is not null) { <p class="error" role="alert"><bdi>@Model.Error</bdi></p> }
+<form class="add" method="post" enctype="multipart/form-data" data-once>
+    <section class="card">
+        <h2>أين يُحفظ</h2>
+        <div class="grid">
+            <label class="field">اسمك * <input type="text" name="User" value="@Model.User_" required maxlength="64" data-remember="circus-user" dir="auto" /></label>
+            <label class="field">المشروع *
+                <select name="Project"><option value="ALL" selected="@(Model.Project == "ALL")">كل المشاريع (للـ rules فقط)</option>@foreach (var p in Model.Projects) { <option value="@p.Key" selected="@(p.Key == (Model.Project ?? Model.Projects.FirstOrDefault()?.Key))">@p.Key · @p.Name</option> }</select>
+            </label>
+        </div>
+        <label class="field">لـ Agent بعينه (للـ rules، أو مستلم الرسالة بدون أدوار)
+            <select name="ForAgent"><option value="">كل الـ Agents</option>@foreach (var a in Model.Agents) { <option value="@a" selected="@(a == Model.ForAgent)">@a</option> }</select>
+        </label>
+        <fieldset>
+            <legend>النوع</legend>
+            @foreach (var t in ItemTypes.All)
+            {
+                <label class="pick t-@t"><input type="radio" name="Type" value="@t" checked="@(t == (Model.Type ?? ItemTypes.All.First()))" /> <span><span class="dot"></span>@t</span></label>
+            }
+        </fieldset>
+        <fieldset>
+            <legend>موجّه إلى (بدون اختيار = الكل)</legend>
+            @foreach (var r in Model.Roles)
+            {
+                <label class="pick"><input type="checkbox" name="Targets" value="@r" checked="@Model.Targets.Contains(r)" /> <span><bdi>@r</bdi></span></label>
+            }
+        </fieldset>
+    </section>
+    <section class="card">
+        <h2>المحتوى</h2>
+        <label class="field">العنوان * <input type="text" name="Title" value="@Model.Title" required maxlength="200" dir="auto" placeholder="عنوان محدد يسهل البحث عنه" /></label>
+        <label class="field">الوصف <input type="text" name="Description" value="@Model.Description" maxlength="500" dir="auto" placeholder="سطر واحد يلخّص العنصر" /></label>
+        <label class="field">الوسوم (مفصولة بفاصلة) <input type="text" name="Tags" value="@Model.Tags" dir="auto" placeholder="login, api" /></label>
+        <label class="field">Markdown<textarea name="Content" dir="auto" placeholder="# العنوان&#10;&#10;اكتب أو الصق المحتوى هنا">@Model.Content</textarea></label>
+        <label class="drop">@Ui.Icon("upload") <span>أو ارفع ملف .md (حتى 1 MB). لو رفعت ملفاً يُستخدم بدل النص.</span> <input type="file" name="Upload" accept=".md" /></label>
+    </section>
+    <div class="actions">
+        <button type="submit">حفظ</button>
+        <a class="button ghost" href="/Items">إلغاء</a>
+    </div>
+</form>

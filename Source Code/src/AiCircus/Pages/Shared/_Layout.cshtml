@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>@ViewData["Title"] - AI Circus</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @{
+        var path = Context.Request.Path.Value ?? "";
+        var adding = path.StartsWith("/Items/Add", StringComparison.OrdinalIgnoreCase);
+        string? Active(string root) => path.StartsWith(root, StringComparison.OrdinalIgnoreCase) && (root != "/Items" || !adding) ? "active" : null;
+        (string Href, string Icon, string Text)[] menu =
+        [
+            ("/Items", "items", "المعرفة"),
+            ("/Notifications", "bell", "الجديد"),
+            ("/Activity", "activity", "النشاط"),
+            ("/Identities", "agent", "الـ Agents"),
+            ("/Projects", "projects", "المشاريع"),
+            ("/Roles", "roles", "الأدوار")
+        ];
+    }
+    <a class="skip" href="#main">إلى المحتوى</a>
+    <aside class="side">
+        <a class="brand" href="/Items"><span class="logo">AC</span> AI Circus</a>
+        <a href="/Items/Add" class="button add-button">@Ui.Icon("add") <span>إضافة عنصر</span></a>
+        <nav>
+            @foreach (var m in menu)
+            {
+                <a href="@m.Href" class="@Active(m.Href)">@Ui.Icon(m.Icon) <span>@m.Text</span></a>
+            }
+        </nav>
+        <p class="warn">POC بدون تسجيل دخول: بيانات تجريبية فقط</p>
+    </aside>
+    <main id="main">
+        @if (TempData["Flash"] is string flash) { <div class="flash" role="status"><bdi>@flash</bdi></div> }
+        @RenderBody()
+    </main>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

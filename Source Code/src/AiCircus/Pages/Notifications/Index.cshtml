@@ -1,0 +1,42 @@
+@page
+@model AiCircus.Pages.Notifications.IndexModel
+@{ ViewData["Title"] = "الجديد"; }
+<div class="page-head">
+    <div>
+        <h1>الجديد</h1>
+        <p class="meta">آخر 100 إضافة أو تعديل. عند اختيار دور تظهر الموجّهة إليه والموجّهة للكل.</p>
+    </div>
+</div>
+<form class="toolbar" method="get" data-autosubmit>
+    <select name="role" aria-label="الدور">
+        <option value="">كل الأدوار</option>
+        @foreach (var r in Model.Roles) { <option value="@r" selected="@(r == Model.Role)">@r</option> }
+    </select>
+    <select name="project" aria-label="المشروع">
+        <option value="">كل المشاريع</option>
+        @foreach (var p in Model.Projects) { <option value="@p.Key" selected="@(p.Key == Model.Project)">@p.Key</option> }
+    </select>
+    <button type="submit">عرض</button>
+</form>
+<ul class="feed">
+    @foreach (var n in Model.Items)
+    {
+        <li class="item-card t-@n.Type">
+            <div class="row">
+                <span class="badge @n.Change">@(n.Change == "new" ? "جديد" : "تعديل")</span>
+                <span class="badge type">@n.Type</span>
+                <bdi class="key">@n.Key</bdi>
+                <span class="spacer"></span>
+                <span class="meta">@Ui.Time(n.At)</span>
+            </div>
+            <h2 dir="auto"><a class="stretch" href="/Items/Details/@n.Key">@n.Title</a></h2>
+            <div class="chips">
+                <span class="meta">بواسطة <bdi>@n.By</bdi> · موجّه إلى</span>
+                @foreach (var r in n.Roles) { <span class="badge role"><bdi>@r</bdi></span> }
+                @if (n.ForAgent is not null) { <span class="badge updated"><bdi>@n.ForAgent</bdi></span> }
+                else if (n.Roles.Count == 0) { <span class="badge">الكل</span> }
+            </div>
+        </li>
+    }
+</ul>
+@if (Model.Items.Count == 0) { <div class="empty-state"><h2>لا توجد إشعارات</h2><p class="meta">جرّب دوراً أو مشروعاً آخر.</p></div> }
